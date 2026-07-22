@@ -29,6 +29,7 @@ import { MessageTrail } from "./MessageTrail";
 import { createActiveTrailStore, deriveMessageTrailItems } from "./messageTrail.logic";
 import { AgentActivityDetailView } from "./AgentActivityDetailView";
 import type { AgentActivityDetail } from "./agentActivity.logic";
+import { ThreadChatLinkNavigationProvider } from "./threadChatLinkNavigation";
 
 interface ChatTranscriptPaneProps {
   activeThreadId: string;
@@ -68,6 +69,7 @@ interface ChatTranscriptPaneProps {
   onIsAtEndChange: (isAtEnd: boolean) => void;
   onCloseAgentActivityDetail?: () => void;
   onOpenAgentActivity?: ComponentProps<typeof MessagesTimeline>["onOpenAgentActivity"];
+  onOpenBrowserUrl?: (url: string) => void;
   onOpenTurnDiff: (turnId: TurnId, filePath?: string) => void;
   onOpenThread: (threadId: ThreadId) => void;
   onOpenAutomation?: ComponentProps<typeof MessagesTimeline>["onOpenAutomation"];
@@ -128,6 +130,7 @@ export function ChatTranscriptPane({
   onIsAtEndChange,
   onCloseAgentActivityDetail,
   onOpenAgentActivity,
+  onOpenBrowserUrl,
   onOpenTurnDiff,
   onOpenThread,
   onOpenAutomation,
@@ -165,7 +168,7 @@ export function ChatTranscriptPane({
     timelineControllerRef?.current?.scrollToMessage(messageId);
   };
 
-  return (
+  const transcript = (
     <div
       data-chat-transcript-pane="true"
       aria-hidden={terminalWorkspaceTerminalTabActive}
@@ -288,5 +291,13 @@ export function ChatTranscriptPane({
         ) : null}
       </div>
     </div>
+  );
+
+  return onOpenBrowserUrl ? (
+    <ThreadChatLinkNavigationProvider onOpenBrowserUrl={onOpenBrowserUrl}>
+      {transcript}
+    </ThreadChatLinkNavigationProvider>
+  ) : (
+    transcript
   );
 }

@@ -60,6 +60,8 @@ import {
   parseComposerChipSegment,
 } from "../lib/remarkComposerChips";
 import { IconButton } from "./ui/icon-button";
+import { openChatLink } from "../lib/linkChips";
+import { useThreadChatLinkNavigation } from "./chat/threadChatLinkNavigation";
 
 const EXTERNAL_HTTP_HREF_PATTERN = /^https?:\/\//i;
 // Trailing `:line` / `:line:col` position suffix on a resolved file link. Kept on
@@ -1029,6 +1031,7 @@ function ChatMarkdown({
   const isStreaming = isStreamingProp ?? false;
   const className = classNameProp ?? "text-sm leading-relaxed";
   const variant = variantProp ?? "assistant";
+  const openInApp = useThreadChatLinkNavigation();
   const { resolvedTheme } = useTheme();
   const diffThemeName = resolveDiffThemeName(resolvedTheme);
   const isUserVariant = variant === "user";
@@ -1079,7 +1082,7 @@ function ChatMarkdown({
   const rehypePlugins = isUserVariant ? USER_MARKDOWN_REHYPE_PLUGINS : MARKDOWN_REHYPE_PLUGINS;
   const markdownComponents = useMemo<Components>(
     () => ({
-      a({ node: _node, href, children, ...props }) {
+      a({ node: _node, href, children, onClick, ...props }) {
         const restoredHref = href ? restoreLiteralDollarPlaceholders(href) : href;
         const isExternalHttp = isExternalHttpHref(restoredHref);
         if (isUserVariant && isExternalHttp) {
@@ -1105,6 +1108,16 @@ function ChatMarkdown({
               target="_blank"
               rel="noopener noreferrer"
               className={isExternalHttp ? MARKDOWN_EXTERNAL_LINK_CLASS_NAME : props.className}
+              onClick={
+                isExternalHttp
+                  ? (event) => {
+                      onClick?.(event);
+                      if (event.defaultPrevented) return;
+                      event.preventDefault();
+                      openChatLink(restoredHref, event, openInApp);
+                    }
+                  : onClick
+              }
             >
               {isExternalHttp ? (
                 <LinkChipIcon
@@ -1247,6 +1260,7 @@ function ChatMarkdown({
       isUserVariant,
       mentionReferences,
       onImageExpand,
+      openInApp,
       onTaskToggle,
       resolvedTheme,
       terminalContexts,

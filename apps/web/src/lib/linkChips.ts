@@ -190,6 +190,37 @@ export function describeLinkChip(url: string): LinkChipDescriptor {
   return { label: prettifyUrl(url), isGitHub: false };
 }
 
+export interface ChatLinkActivation {
+  readonly metaKey: boolean;
+  readonly ctrlKey: boolean;
+}
+
+export type ChatLinkTarget = "in-app" | "external";
+
+/** Regular transcript clicks stay inside Synara; platform-modified clicks keep
+ * native browser semantics (Command on macOS, Control elsewhere). */
+export function resolveChatLinkTarget(
+  activation: ChatLinkActivation,
+  hasInAppTarget: boolean,
+): ChatLinkTarget {
+  return hasInAppTarget && !activation.metaKey && !activation.ctrlKey ? "in-app" : "external";
+}
+
+/** Routes one transcript link activation while preserving external behavior
+ * for composer links and any other surface without an in-app target. */
+export function openChatLink(
+  url: string,
+  activation: ChatLinkActivation,
+  openInApp?: ((url: string) => void) | null,
+): void {
+  const href = normalizeComposerLinkUrl(url) ?? url;
+  if (resolveChatLinkTarget(activation, openInApp != null) === "in-app") {
+    openInApp?.(href);
+    return;
+  }
+  openExternalLink(href);
+}
+
 /** Opens a URL in the user's external browser, falling back to a new tab. */
 export function openExternalLink(url: string): void {
   const href = normalizeComposerLinkUrl(url) ?? url;

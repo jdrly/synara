@@ -4,6 +4,7 @@ import {
   describeLinkChip,
   normalizeComposerLinkUrl,
   parseBareComposerLink,
+  resolveChatLinkTarget,
   trimTrailingLinkPunctuation,
 } from "./linkChips";
 
@@ -143,5 +144,20 @@ describe("trimTrailingLinkPunctuation", () => {
     expect(trimTrailingLinkPunctuation("https://github.com/openai/codex/pull/1")).toBe(
       "https://github.com/openai/codex/pull/1",
     );
+  });
+});
+
+describe("resolveChatLinkTarget", () => {
+  it("uses the in-app browser for an unmodified thread-chat click", () => {
+    expect(resolveChatLinkTarget({ metaKey: false, ctrlKey: false }, true)).toBe("in-app");
+  });
+
+  it("uses the external browser for Command- or Control-click", () => {
+    expect(resolveChatLinkTarget({ metaKey: true, ctrlKey: false }, true)).toBe("external");
+    expect(resolveChatLinkTarget({ metaKey: false, ctrlKey: true }, true)).toBe("external");
+  });
+
+  it("keeps links external outside a thread-chat browser scope", () => {
+    expect(resolveChatLinkTarget({ metaKey: false, ctrlKey: false }, false)).toBe("external");
   });
 });

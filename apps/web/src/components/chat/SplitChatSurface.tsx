@@ -533,6 +533,7 @@ function SplitPaneSurface(props: {
               onToggleDiff={props.onToggleDiff}
               onToggleBrowser={props.onToggleBrowser}
               onOpenBrowserUrl={props.onOpenBrowserUrl}
+              openChatLinksInBrowser
               onOpenTurnDiff={props.onOpenTurnDiff}
               onMaximize={props.onMaximize}
               onChangeThread={props.onChooseThread}

@@ -1011,6 +1011,7 @@ interface ChatViewProps {
   onToggleDiffPanel?: () => void;
   onToggleBrowserPanel?: () => void;
   onOpenBrowserUrl?: (url: string) => void;
+  openChatLinksInBrowser?: boolean;
   onOpenTurnDiffPanel?: (turnId: TurnId, filePath?: string) => void;
   onSplitSurface?: () => void;
   onMaximizeSurface?: () => void;
@@ -1073,6 +1074,7 @@ export default function ChatView({
   onToggleDiffPanel,
   onToggleBrowserPanel,
   onOpenBrowserUrl,
+  openChatLinksInBrowser = false,
   onOpenTurnDiffPanel,
   onSplitSurface,
   onMaximizeSurface,
@@ -3670,9 +3672,9 @@ export default function ChatView({
       void api?.browser.open({ threadId, initialUrl: url }).catch((error) => {
         toastManager.add({
           type: "error",
-          title: "Could not open repository",
+          title: "Could not open link",
           description:
-            error instanceof Error ? error.message : "The in-app browser could not open GitHub.",
+            error instanceof Error ? error.message : "The in-app browser could not open this link.",
         });
       });
       if (onOpenBrowserUrl) {
@@ -10763,6 +10765,7 @@ export default function ChatView({
                     onOpenTurnDiff={onOpenTurnDiff}
                     onOpenThread={onNavigateToThread}
                     onOpenAutomation={onOpenAutomation}
+                    {...(openChatLinksInBrowser ? { onOpenBrowserUrl: openBrowserUrl } : {})}
                     subagentToolTraceByThreadId={subagentToolTraceByThreadId}
                     revertTurnCountByUserMessageId={revertTurnCountByUserMessageId}
                     onRevertUserMessage={onRevertUserMessage}

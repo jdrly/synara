@@ -131,6 +131,7 @@ export function DeferredChatView(props: {
   onToggleDiff: () => void;
   onToggleBrowser: () => void;
   onOpenBrowserUrl: (url: string) => void;
+  openChatLinksInBrowser?: boolean;
   onOpenTurnDiff: (turnId: TurnId, filePath?: string) => void;
   onSplitSurface?: () => void;
   onMaximize?: () => void;
@@ -190,6 +191,7 @@ export function DeferredChatView(props: {
       onToggleDiffPanel={props.onToggleDiff}
       onToggleBrowserPanel={props.onToggleBrowser}
       onOpenBrowserUrl={props.onOpenBrowserUrl}
+      openChatLinksInBrowser={props.openChatLinksInBrowser ?? false}
       onOpenTurnDiffPanel={props.onOpenTurnDiff}
       {...(props.onSplitSurface ? { onSplitSurface: props.onSplitSurface } : {})}
       {...(props.onMaximize ? { onMaximizeSurface: props.onMaximize } : {})}

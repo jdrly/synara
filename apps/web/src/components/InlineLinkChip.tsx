@@ -6,13 +6,14 @@
 
 import { type MouseEvent } from "react";
 
-import { describeLinkChip, openExternalLink } from "~/lib/linkChips";
+import { describeLinkChip, openChatLink } from "~/lib/linkChips";
 import {
   COMPOSER_INLINE_CHIP_INLINE_ICON_CLASS_NAME,
   COMPOSER_INLINE_LINK_CHIP_CLASS_NAME,
 } from "./composerInlineChip";
 import { InlineChipContent } from "./InlineChip";
 import { LinkChipIcon } from "./LinkChipIcon";
+import { useThreadChatLinkNavigation } from "./chat/threadChatLinkNavigation";
 
 export interface InlineLinkChipProps {
   /** Normalized openable URL the chip represents. */
@@ -25,11 +26,12 @@ export interface InlineLinkChipProps {
 export function InlineLinkChip({ url, interactive = false, className }: InlineLinkChipProps) {
   const { label } = describeLinkChip(url);
   const chipClassName = className ?? COMPOSER_INLINE_LINK_CHIP_CLASS_NAME;
+  const openInApp = useThreadChatLinkNavigation();
 
   const onClick = (event: MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    openExternalLink(url);
+    openChatLink(url, event, openInApp);
   };
 
   const content = (
